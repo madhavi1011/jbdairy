@@ -1,0 +1,114 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
+import {
+  LayoutDashboard,
+  Package,
+  ShoppingBag,
+  Receipt,
+  Users,
+  Tag,
+  Star,
+  Settings,
+  LogOut,
+  Milk,
+} from "lucide-react";
+import { setAdminAuthed } from "@/lib/admin-auth";
+import { ADMIN_USERNAME } from "@/lib/admin-auth";
+
+const NAV_GROUPS = [
+  {
+    label: null,
+    items: [{ href: "/admin", label: "Dashboard", icon: LayoutDashboard }],
+  },
+  {
+    label: "Catalog",
+    items: [{ href: "/admin/products", label: "Products", icon: Package }],
+  },
+  {
+    label: "Sales",
+    items: [
+      { href: "/admin/orders", label: "Orders", icon: ShoppingBag },
+      { href: "/admin/transactions", label: "Transactions", icon: Receipt },
+    ],
+  },
+  {
+    label: "Customers",
+    items: [{ href: "/admin/users", label: "Users", icon: Users }],
+  },
+  {
+    label: "Marketing",
+    items: [
+      { href: "/admin/promo-codes", label: "Promo Codes", icon: Tag },
+      { href: "/admin/reviews", label: "Reviews", icon: Star },
+    ],
+  },
+  {
+    label: "System",
+    items: [{ href: "/admin/settings", label: "Settings", icon: Settings }],
+  },
+];
+
+export function AdminSidebar() {
+  const pathname = usePathname();
+  const router = useRouter();
+
+  const handleLogout = () => {
+    setAdminAuthed(false);
+    router.push("/admin/login");
+  };
+
+  return (
+    <aside className="hidden w-64 shrink-0 flex-col border-r border-border-theme bg-bg-card md:flex">
+      <div className="flex items-center gap-2.5 px-6 py-6">
+        <span className="flex h-9 w-9 items-center justify-center rounded-full bg-accent-primary shadow-md shadow-accent-primary/30">
+          <Milk className="h-4 w-4 text-text-on-accent" strokeWidth={2} />
+        </span>
+        <span className="font-heading text-lg font-semibold text-text-primary">Admin</span>
+      </div>
+
+      <nav className="flex flex-1 flex-col gap-4 overflow-y-auto px-3 pb-4">
+        {NAV_GROUPS.map((group, i) => (
+          <div key={group.label ?? `top-${i}`} className="flex flex-col gap-1">
+            {group.label && (
+              <p className="px-3 pb-1 pt-1 text-[10px] font-semibold uppercase tracking-widest text-text-secondary/60">
+                {group.label}
+              </p>
+            )}
+            {group.items.map(({ href, label, icon: Icon }) => {
+              const active = href === "/admin" ? pathname === href : pathname?.startsWith(href);
+              return (
+                <Link
+                  key={href}
+                  href={href}
+                  className={`flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors ${
+                    active
+                      ? "bg-accent-primary text-text-on-accent font-semibold shadow-sm"
+                      : "text-text-secondary hover:bg-bg-secondary hover:text-text-primary"
+                  }`}
+                >
+                  <Icon className="h-5 w-5" strokeWidth={2} />
+                  {label}
+                </Link>
+              );
+            })}
+          </div>
+        ))}
+      </nav>
+
+      <div className="border-t border-border-theme px-3 py-4">
+        <p className="truncate px-3 pb-2 text-xs text-text-secondary">
+          Signed in: <span className="font-medium text-text-primary">{ADMIN_USERNAME}</span>
+        </p>
+        <button
+          onClick={handleLogout}
+          className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-text-secondary transition-colors hover:bg-accent-secondary/10 hover:text-accent-secondary"
+        >
+          <LogOut className="h-5 w-5" strokeWidth={2} />
+          Sign out
+        </button>
+      </div>
+    </aside>
+  );
+}

@@ -1,0 +1,191 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../lib/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Address {
+  id          String   @id
+  userId      String
+  name        String
+  phone       String
+  addressLine String
+  city        String
+  state       String
+  pincode     String
+  isDefault   Boolean  @default(false)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime
+  User        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  Order       Order[]
+
+  @@index([userId])
+}
+
+model Category {
+  id        String    @id
+  name      String
+  slug      String    @unique
+  image     String?
+  createdAt DateTime  @default(now())
+  updatedAt DateTime
+  Product   Product[]
+}
+
+model Order {
+  id                String        @id
+  userId            String
+  totalAmount       Int
+  status            OrderStatus   @default(PENDING)
+  paymentStatus     PaymentStatus @default(PENDING)
+  paymentId         String?
+  shippingAddress   Json
+  addressId         String?
+  shiprocketOrderId String?
+  shiprocketAWB     String?
+  createdAt         DateTime      @default(now())
+  updatedAt         DateTime
+  Address           Address?      @relation(fields: [addressId], references: [id])
+  User              User          @relation(fields: [userId], references: [id])
+  OrderItem         OrderItem[]
+  Payment           Payment?
+
+  @@index([createdAt])
+  @@index([status])
+  @@index([userId])
+}
+
+model OrderItem {
+  id              String  @id
+  orderId         String
+  productId       String
+  quantity        Int
+  priceAtPurchase Int
+  nameAtPurchase  String
+  Order           Order   @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  Product         Product @relation(fields: [productId], references: [id])
+
+  @@index([orderId])
+  @@index([productId])
+}
+
+model Payment {
+  id                String        @id
+  orderId           String        @unique
+  razorpayOrderId   String?
+  razorpayPaymentId String?
+  razorpaySignature String?
+  amount            Int
+  status            PaymentStatus @default(PENDING)
+  createdAt         DateTime      @default(now())
+  updatedAt         DateTime
+  Order             Order         @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  @@index([razorpayOrderId])
+}
+
+model Product {
+  id            String      @id
+  name          String
+  slug          String      @unique
+  description   String?
+  price         Int
+  discountPrice Int?
+  stock         Int         @default(0)
+  images        String[]
+  categoryId    String?
+  isActive      Boolean     @default(true)
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime
+  OrderItem     OrderItem[]
+  Category      Category?   @relation(fields: [categoryId], references: [id])
+
+  @@index([categoryId])
+  @@index([createdAt])
+  @@index([isActive])
+}
+
+model User {
+  id        String     @id
+  name      String?
+  email     String?    @unique
+  password  String?
+  role      Role       @default(CUSTOMER)
+  status    UserStatus @default(ACTIVE)
+  phone     String?    @unique
+  createdAt DateTime   @default(now())
+  updatedAt DateTime
+  Address   Address[]
+  Order     Order[]
+
+  @@index([role])
+}
+
+model PromoCode {
+  id          String    @id @default(cuid())
+  code        String    @unique
+  type        PromoType
+  discount    Int
+  minOrder    Int?
+  maxDiscount Int?
+  usageLimit  Int?
+  usedCount   Int       @default(0)
+  expiry      DateTime?
+  active      Boolean   @default(true)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+}
+
+model Review {
+  id         String   @id @default(cuid())
+  showOn     String
+  rating     Int
+  author     String
+  role       String?
+  reviewText String
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+}
+
+model StoreSettings {
+  id           String   @id @default(cuid())
+  storeName    String
+  contactEmail String
+  contactPhone String
+  address      String
+  updatedAt    DateTime @updatedAt
+}
+
+enum OrderStatus {
+  PENDING
+  PAID
+  PROCESSING
+  SHIPPED
+  DELIVERED
+  CANCELLED
+}
+
+enum PaymentStatus {
+  PENDING
+  PAID
+  FAILED
+  REFUNDED
+}
+
+enum Role {
+  CUSTOMER
+  ADMIN
+}
+
+enum UserStatus {
+  ACTIVE
+  SUSPENDED
+}
+
+enum PromoType {
+  PERCENT
+  FLAT
+}

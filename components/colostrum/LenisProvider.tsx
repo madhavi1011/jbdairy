@@ -1,0 +1,47 @@
+"use client";
+
+import { createContext, useCallback, useContext, type ReactNode } from "react";
+import { useLenisScroll } from "./hooks/useLenisScroll";
+
+interface LenisContextValue {
+  scrollTo: (target: string) => void;
+}
+
+const LenisContext = createContext<LenisContextValue>({
+  scrollTo: (target) => {
+    document.querySelector(target)?.scrollIntoView({ behavior: "smooth", block: "start" });
+  },
+});
+
+export function LenisProvider({ children }: { children: ReactNode }) {
+  const lenis = useLenisScroll();
+
+  const scrollTo = useCallback(
+    (target: string) => {
+      // Hero is GSAP-pinned for a long scroll distance; once scrolled past it, the section's
+      // own DOM rect settles at the *end* of that pin (fully-revealed benefits state), not the
+      // page top. So "#home" must always target absolute scroll 0, not the element's rect.
+      if (target === "#home") {
+        if (lenis) {
+          lenis.scrollTo(0, { duration: 1.2 });
+        } else {
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        }
+        return;
+      }
+
+      if (lenis) {
+        lenis.scrollTo(target, { offset: -80, duration: 1.2 });
+      } else {
+        document.querySelector(target)?.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+    },
+    [lenis]
+  );
+
+  return <LenisContext.Provider value={{ scrollTo }}>{children}</LenisContext.Provider>;
+}
+
+export function useLenisContext() {
+  return useContext(LenisContext);
+}

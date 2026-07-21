@@ -1,26 +1,72 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  /* Only 3 colors on this site: Merino (cream), Ochre (accent), Umber (ink).
+     Every other shade below is a color-mix() of these three — never a new hue. */
+  --merino: #F2EBDD;
+  --ochre: #CC7722;
+  --umber: #865C00;
+
+  --background-primary: var(--merino);
+  --background-secondary: color-mix(in srgb, var(--merino) 85%, var(--ochre) 15%);
+  --background-hover: color-mix(in srgb, var(--merino) 80%, var(--ochre) 20%);
+  --background-card: color-mix(in srgb, var(--merino) 97%, var(--umber) 3%);
+
+  --accent-primary: var(--ochre);
+  --accent-secondary: var(--umber);
+  --button-hover: color-mix(in srgb, var(--ochre) 65%, var(--umber) 35%);
+
+  --text-primary: var(--umber);
+  --text-secondary: color-mix(in srgb, var(--umber) 65%, var(--merino) 35%);
+  --text-on-accent: var(--merino);
+
+  --border-color: color-mix(in srgb, var(--umber) 22%, var(--merino) 78%);
+  --shadow-color: color-mix(in srgb, var(--umber) 40%, transparent);
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-merino: var(--merino);
+  --color-ochre: var(--ochre);
+  --color-umber: var(--umber);
+
+  --color-bg-primary: var(--background-primary);
+  --color-bg-secondary: var(--background-secondary);
+  --color-bg-hover: var(--background-hover);
+  --color-bg-card: var(--background-card);
+
+  --color-accent-primary: var(--accent-primary);
+  --color-accent-secondary: var(--accent-secondary);
+  --color-button-hover: var(--button-hover);
+
+  --color-text-primary: var(--text-primary);
+  --color-text-secondary: var(--text-secondary);
+  --color-text-on-accent: var(--text-on-accent);
+
+  --color-border-theme: var(--border-color);
+
+  --font-sans: var(--font-inter);
+  --font-heading: var(--font-playfair);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  /* Reserves scrollbar space up front. Without this, GSAP ScrollTrigger sizes a
+     pinned section to window.innerWidth (includes the scrollbar gutter) while
+     normal-flow sections use clientWidth (excludes it) — the mismatch shows up as
+     a side gap on every section that follows a pinned one. */
+  scrollbar-gutter: stable;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background-color: var(--background-primary);
+  color: var(--text-primary);
+  overflow-x: hidden;
+}
+
+/* Scoped palette for the /colostrum-powder immersive landing page.
+   Exactly 3 colors, per spec — every other shade is that same trio at reduced
+   opacity, never a new hue. */
+.colostrum-premium {
+  --cp-bg: #F2EBDD;
+  --cp-primary: #CC7722;
+  --cp-secondary: #815900;
 }
