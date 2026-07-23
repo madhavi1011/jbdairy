@@ -39,12 +39,8 @@ export function Hero() {
         />
         {/* Fallback backgrounds just in case video doesn't load */}
         <div 
-          className="absolute inset-0 -z-10 hidden sm:block bg-cover bg-center"
+          className="absolute inset-0 -z-10 bg-cover bg-center"
           style={{ backgroundImage: "url('/bgimage2.png')" }}
-        />
-        <div 
-          className="absolute inset-0 -z-10 block sm:hidden bg-cover bg-center"
-          style={{ backgroundImage: "url('/mbg.png')" }}
         />
       </div>
 
