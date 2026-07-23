@@ -52,6 +52,9 @@ interface StoreContextType {
   addProduct: (product: Product) => void;
   updateProduct: (product: Product) => void;
   deleteProduct: (productId: string) => void;
+
+  introFinished: boolean;
+  setIntroFinished: (val: boolean) => void;
 }
 
 const StoreContext = createContext<StoreContextType | undefined>(undefined);
@@ -68,6 +71,7 @@ export function StoreProvider({
   const [orders, setOrders] = useState<Order[]>([]);
   const [products, setProducts] = useState<Product[]>(initialProducts);
   const [isLoaded, setIsLoaded] = useState(false);
+  const [introFinished, setIntroFinished] = useState(false);
 
   useEffect(() => {
     const savedCart = localStorage.getItem("cart");
@@ -75,17 +79,38 @@ export function StoreProvider({
     const savedOrders = localStorage.getItem("orders");
 
     if (savedCart) {
-      const parsed: (Product & { quantity?: number })[] = JSON.parse(savedCart);
-      setCart(parsed.map((item) => ({ ...item, quantity: item.quantity && item.quantity > 0 ? item.quantity : 1 })));
+      try {
+        const parsed = JSON.parse(savedCart);
+        const rebuiltCart = parsed.map((item: any) => {
+          const fullProduct = initialProducts.find(p => p.id === item.id);
+          if (fullProduct) return { ...fullProduct, quantity: item.quantity || 1 };
+          // Fallback if product not in initial (e.g. dynamic add)
+          return item;
+        }).filter(Boolean);
+        setCart(rebuiltCart);
+      } catch (e) {}
     }
-    if (savedWishlist) setWishlist(JSON.parse(savedWishlist));
-    if (savedOrders) setOrders(JSON.parse(savedOrders));
+    
+    if (savedWishlist) {
+      try {
+        const parsed = JSON.parse(savedWishlist);
+        const rebuiltWishlist = parsed.map((item: any) => {
+           const id = typeof item === 'string' ? item : item.id;
+           const fullProduct = initialProducts.find(p => p.id === id);
+           return fullProduct || (typeof item === 'object' ? item : null);
+        }).filter(Boolean);
+        setWishlist(rebuiltWishlist);
+      } catch (e) {}
+    }
+    
+    if (savedOrders) {
+      try { setOrders(JSON.parse(savedOrders)); } catch(e) {}
+    }
 
     setIsLoaded(true);
   }, []);
 
   // Drop cart/wishlist entries whose product no longer exists in the DB
-  // (e.g. stale localStorage from before real products were wired in, or admin-deleted items).
   useEffect(() => {
     if (!isLoaded) return;
     const validIds = new Set(products.map((p) => p.id));
@@ -95,9 +120,23 @@ export function StoreProvider({
 
   useEffect(() => {
     if (isLoaded) {
-      localStorage.setItem("cart", JSON.stringify(cart));
-      localStorage.setItem("wishlist", JSON.stringify(wishlist));
-      localStorage.setItem("orders", JSON.stringify(orders));
+      try {
+        // Strip out large image arrays before saving to prevent QuotaExceededError
+        const minimalCart = cart.map(item => ({ ...item, images: [] }));
+        const minimalWishlist = wishlist.map(item => ({ ...item, images: [] }));
+        
+        localStorage.setItem("cart", JSON.stringify(minimalCart));
+        localStorage.setItem("wishlist", JSON.stringify(minimalWishlist));
+        // Orders also might have huge images in items
+        const minimalOrders = orders.map(order => ({
+          ...order,
+          items: order.items.map(i => ({ ...i, image: undefined, imageColor: undefined }))
+        }));
+        localStorage.setItem("orders", JSON.stringify(minimalOrders));
+      } catch (e) {
+        console.warn("localStorage quota exceeded despite minimizing data.");
+        localStorage.clear();
+      }
     }
   }, [cart, wishlist, orders, isLoaded]);
 
@@ -149,7 +188,7 @@ export function StoreProvider({
     setCart([]);
 
     // Syncs the order into the DB so the admin panel's Orders page (which reads
-    // live from /api/admin/orders) sees it. Best-effort — the local order above
+    // live from /api/admin/orders) sees it. Best-effort â€” the local order above
     // already gives the shopper their "My Orders" confirmation either way.
     fetch("/api/admin/orders", {
       method: "POST",
@@ -197,6 +236,8 @@ export function StoreProvider({
   return (
     <StoreContext.Provider
       value={{
+        introFinished,
+        setIntroFinished,
         cart,
         wishlist,
         addToCart,
@@ -226,3 +267,5 @@ export function useStore() {
   }
   return context;
 }
+
+

@@ -7,7 +7,7 @@ export const NAV_ITEMS: NavItem[] = [
   { label: "Home", href: "#home" },
   { label: "About Us", href: "#about-us" },
   { label: "Products", href: "/products" },
-  { label: "Contact", href: "#contact" },
+  { label: "Contact", href: "/contact" },
 ];
 
 /** These section anchors only exist in the homepage's DOM — from any other route,

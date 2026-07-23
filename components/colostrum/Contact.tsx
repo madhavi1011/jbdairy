@@ -15,8 +15,11 @@ export function Contact() {
 
   useEffect(() => {
     fetch("/api/admin/settings")
-      .then((res) => res.json())
-      .then(setSettings);
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (data) setSettings(data);
+      })
+      .catch(() => {});
   }, []);
 
   const contactDetails = settings
@@ -28,16 +31,16 @@ export function Contact() {
     : [];
 
   return (
-    <section id="contact" className="relative bg-[var(--cp-bg)] px-6 py-28 sm:px-10 lg:px-20">
+    <section id="contact" className="relative bg-[var(--cp-bg)] px-4 py-12 sm:px-10 sm:py-20 lg:px-20 lg:py-28">
       <div className="mx-auto max-w-4xl">
         <motion.div
           initial={{ opacity: 0, y: 32 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.4 }}
           transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
-          className="rounded-[3rem] border border-[var(--cp-secondary)]/10 bg-[var(--cp-primary)]/[0.05] p-10 shadow-[0_25px_60px_-25px_rgba(129,89,0,0.4)] sm:p-16"
+          className="rounded-3xl sm:rounded-[3rem] border border-[var(--cp-secondary)]/10 bg-[var(--cp-primary)]/[0.05] p-6 sm:p-16 shadow-[0_25px_60px_-25px_rgba(129,89,0,0.4)]"
         >
-          <div className="mx-auto mb-12 max-w-xl text-center">
+          <div className="mx-auto mb-8 sm:mb-12 max-w-xl text-center">
             <p className="text-xs font-bold uppercase tracking-[0.35em] text-[var(--cp-primary)]">
               Get In Touch
             </p>
@@ -80,7 +83,7 @@ export function Contact() {
               {contactDetails.map(({ icon: Icon, label, value }) => (
                 <div
                   key={label}
-                  className="flex items-center gap-4 rounded-2xl bg-[var(--cp-bg)] p-5"
+                  className="flex items-center gap-3 sm:gap-4 rounded-2xl bg-[var(--cp-bg)] p-4 sm:p-5"
                 >
                   <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[var(--cp-primary)]/15">
                     <Icon className="h-5 w-5 text-[var(--cp-primary)]" strokeWidth={2} />

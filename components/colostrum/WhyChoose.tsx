@@ -84,7 +84,7 @@ export function WhyChoose() {
     <section
       id="why-choose-us"
       ref={sectionRef}
-      className="relative flex min-h-svh w-full items-center overflow-hidden bg-[var(--cp-bg)] px-6 py-28 sm:px-10 lg:px-20"
+      className="relative flex min-h-0 w-full items-center overflow-hidden bg-[var(--cp-bg)] px-6 py-16 sm:px-10 sm:py-20 lg:px-20 lg:py-28 lg:min-h-svh"
     >
       <div className="mx-auto w-full max-w-3xl">
         <div className="mb-16 text-center">

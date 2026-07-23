@@ -31,7 +31,7 @@ export function AdminTopbar() {
   const pathname = usePathname();
   const router = useRouter();
 
-  const title = pathname === "/admin/transactions" ? "" : (pathname && TITLES[pathname]) || "Admin";
+  const title = (pathname && TITLES[pathname]) || "Admin";
 
   const handleLogout = () => {
     setAdminAuthed(false);

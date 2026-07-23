@@ -1,12 +1,12 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { JarGraphic } from "./JarGraphic";
+import Image from "next/image";
 import { ABOUT_STATS } from "./lib/data";
 
 export function AboutUs() {
   return (
-    <section id="about-us" className="relative bg-[var(--cp-bg)] px-6 py-28 sm:px-10 lg:px-20">
+    <section id="about-us" className="relative bg-[var(--cp-bg)] px-6 py-16 sm:px-10 sm:py-20 lg:px-20 lg:py-28">
       <div className="mx-auto flex max-w-6xl flex-col items-center gap-14 lg:flex-row lg:items-stretch">
         <motion.div
           initial={{ opacity: 0, scale: 0.92 }}
@@ -16,7 +16,14 @@ export function AboutUs() {
           className="relative flex aspect-square w-full max-w-md shrink-0 items-center justify-center overflow-hidden rounded-[2.5rem] border border-[var(--cp-secondary)]/10 bg-[var(--cp-primary)]/[0.05] shadow-[0_10px_30px_-18px_rgba(129,89,0,0.35)] lg:max-w-none lg:w-[45%]"
         >
           <div className="absolute h-[60%] w-[60%] rounded-full bg-[var(--cp-primary)]/20 blur-3xl" />
-          <JarGraphic className="relative z-10 h-2/3 w-auto drop-shadow-xl" />
+          <div className="relative z-10 h-full w-full">
+            <Image 
+              src="/about.png" 
+              alt="About Jay Bhavani Dairy" 
+              fill
+              className="object-cover"
+            />
+          </div>
         </motion.div>
 
         <div className="flex flex-1 flex-col justify-center text-center lg:text-left">

@@ -52,8 +52,21 @@ export default function AccountPage() {
 
   const handleLogout = () => {
     localStorage.removeItem("isLoggedIn");
+    localStorage.removeItem("userId");
+    localStorage.removeItem("userName");
+    localStorage.removeItem("userPhone");
+    localStorage.removeItem("userAddress");
+    localStorage.removeItem("userCity");
+    localStorage.removeItem("userState");
+    localStorage.removeItem("userPincode");
+    
+    // Clear user-specific store data
+    localStorage.removeItem("orders");
+    
     window.dispatchEvent(new Event("login-status-change"));
-    router.push("/");
+    
+    // Force a hard reload to clear the in-memory Zustand/Context store
+    window.location.href = "/";
   };
 
   return (

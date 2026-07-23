@@ -1,18 +1,20 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
 import { Heart, Eye, ShoppingBag, X, Star, PackageSearch } from "lucide-react";
 import { useStore } from "@/contexts/StoreContext";
 import type { Product } from "@/lib/products-data";
-import { JarGraphic } from "./JarGraphic";
+import { ProductCard } from "./ProductCard";
 
 export function Products() {
+  const router = useRouter();
   const { products, addToCart, toggleWishlist, isWishlisted, isInCart } = useStore();
   const [quickView, setQuickView] = useState<Product | null>(null);
 
   return (
-    <section id="products" className="relative bg-[var(--cp-bg)] px-6 py-28 sm:px-10 lg:px-20">
+    <section id="products" className="relative bg-[var(--cp-bg)] px-6 py-16 sm:px-10 sm:py-20 lg:px-20 lg:py-28">
       <div className="mx-auto max-w-7xl">
         <motion.div
           initial={{ opacity: 0, y: 32 }}
@@ -40,102 +42,15 @@ export function Products() {
             </p>
           </div>
         ) : (
-          <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-3">
-            {products.map((product, i) => {
-              const wishlisted = isWishlisted(product.id);
-              const inCart = isInCart(product.id);
-
-              return (
-                <motion.div
-                  key={product.id}
-                  initial={{ opacity: 0, y: 40 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true, amount: 0.3 }}
-                  transition={{ duration: 0.6, delay: i * 0.1, ease: [0.16, 1, 0.3, 1] }}
-                  whileHover={{ y: -8, scale: 1.02 }}
-                  className="group relative flex flex-col overflow-hidden rounded-[2rem] border border-[var(--cp-secondary)]/10 bg-[var(--cp-primary)]/[0.04] p-8 shadow-[0_10px_30px_-18px_rgba(129,89,0,0.35)] transition-shadow duration-300 hover:shadow-[0_24px_50px_-15px_rgba(129,89,0,0.4)]"
-                >
-                  <button
-                    type="button"
-                    onClick={() => toggleWishlist(product)}
-                    aria-label={`${wishlisted ? "Remove" : "Add"} ${product.name} to wishlist`}
-                    className={`absolute right-6 top-6 z-10 flex h-10 w-10 items-center justify-center rounded-full backdrop-blur-sm transition-all hover:scale-110 ${
-                      wishlisted
-                        ? "bg-[var(--cp-primary)] text-[var(--cp-bg)]"
-                        : "bg-[var(--cp-bg)]/80 text-[var(--cp-secondary)]"
-                    }`}
-                  >
-                    <Heart className={`h-4 w-4 ${wishlisted ? "fill-current" : ""}`} />
-                  </button>
-
-                  <div className="relative mx-auto flex h-64 w-full items-center justify-center overflow-hidden">
-                    {product.image ? (
-                      <img
-                        src={product.image}
-                        alt={product.name}
-                        className="h-full w-full rounded-2xl object-cover transition-transform duration-500 ease-out group-hover:scale-110"
-                      />
-                    ) : (
-                      <JarGraphic className="h-full w-auto drop-shadow-xl transition-transform duration-500 ease-out group-hover:scale-110" />
-                    )}
-                  </div>
-
-                  {product.soldOut ? (
-                    <span className="absolute left-6 top-6 rounded-full bg-[var(--cp-secondary)] px-3 py-1 text-[10px] font-bold uppercase tracking-widest text-[var(--cp-bg)]">
-                      Sold Out
-                    </span>
-                  ) : (
-                    product.isNew && (
-                      <span className="absolute left-6 top-6 rounded-full bg-[var(--cp-secondary)] px-3 py-1 text-[10px] font-bold uppercase tracking-widest text-[var(--cp-bg)]">
-                        New
-                      </span>
-                    )
-                  )}
-
-                  {product.rating > 0 && (
-                    <div className="mt-6 flex items-center gap-1 text-[var(--cp-primary)]">
-                      <Star className="h-3.5 w-3.5 fill-current" />
-                      <span className="text-xs font-medium text-[var(--cp-secondary)]/70">
-                        {product.rating.toFixed(1)} ({product.reviews})
-                      </span>
-                    </div>
-                  )}
-
-                  <h3 className="mt-2 font-heading text-xl font-semibold text-[var(--cp-secondary)]">
-                    {product.name}
-                  </h3>
-                  {product.tagline && (
-                    <p className="mt-1 text-sm text-[var(--cp-secondary)]/70">{product.tagline}</p>
-                  )}
-
-                  <div className="mt-4 flex items-center justify-between">
-                    <span className="font-heading text-2xl font-semibold text-[var(--cp-secondary)]">
-                      ₹{product.price}
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() => setQuickView(product)}
-                      className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-widest text-[var(--cp-primary)] transition-opacity hover:opacity-70"
-                    >
-                      <Eye className="h-3.5 w-3.5" />
-                      Quick View
-                    </button>
-                  </div>
-
-                  <motion.button
-                    type="button"
-                    onClick={() => !inCart && !product.soldOut && addToCart(product)}
-                    whileHover={{ y: -2 }}
-                    whileTap={{ y: 0 }}
-                    disabled={inCart || product.soldOut}
-                    className="mt-6 flex h-12 w-full items-center justify-center gap-2 rounded-full bg-[var(--cp-primary)] text-xs font-bold uppercase tracking-widest text-[var(--cp-bg)] shadow-[0_8px_24px_-8px_rgba(204,119,34,0.55)] transition-shadow duration-300 hover:shadow-[0_14px_32px_-6px_rgba(204,119,34,0.75)] disabled:opacity-60"
-                  >
-                    <ShoppingBag className="h-3.5 w-3.5" />
-                    {product.soldOut ? "Sold Out" : inCart ? "In Cart" : "Add To Cart"}
-                  </motion.button>
-                </motion.div>
-              );
-            })}
+          <div className="grid grid-cols-2 gap-4 sm:gap-8 lg:grid-cols-3">
+            {products.map((product, i) => (
+              <ProductCard
+                key={product.id}
+                product={product}
+                index={i}
+                onQuickView={setQuickView}
+              />
+            ))}
           </div>
         )}
       </div>

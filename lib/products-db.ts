@@ -34,7 +34,7 @@ export async function getDbProducts(): Promise<Product[]> {
       ingredients: [],
     }));
   } catch (error) {
-    console.error("Failed to load products from database:", error);
+    console.warn("Failed to load products from database: Authentication failed or DB unreachable.");
     return [];
   }
 }

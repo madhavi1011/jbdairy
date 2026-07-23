@@ -85,58 +85,96 @@ export default function LoginPage() {
     }
   };
 
-  const handleVerify = (e: React.FormEvent) => {
+  const handleVerify = async (e: React.FormEvent) => {
     e.preventDefault();
     const enteredOtp = otp.join("");
-    if (enteredOtp === "1111") {
-      const existingPhone = localStorage.getItem("userPhone");
-      const existingName = localStorage.getItem("userName");
-      const existingAddress = localStorage.getItem("userAddress");
-
-      if (existingPhone === phone && existingName && existingAddress) {
-        // Already registered — skip straight to profile
-        localStorage.setItem("isLoggedIn", "true");
-        window.dispatchEvent(new Event("login-status-change"));
-        router.push("/account");
+    
+    try {
+      const res = await fetch("/api/auth/verify-otp", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ phone, otp: enteredOtp }),
+      });
+      
+      const data = await res.json();
+      
+      if (!res.ok) {
+        setError(data.error || "Invalid OTP. Try 1111.");
         return;
       }
-
-      setStep("register");
-    } else {
-      setError("Invalid OTP. Try 1111.");
+      
+      if (data.isNewUser) {
+        setStep("register");
+      } else {
+        const user = data.user;
+        localStorage.setItem("isLoggedIn", "true");
+        localStorage.setItem("userId", user.id);
+        localStorage.setItem("userName", user.name || "User");
+        localStorage.setItem("userPhone", user.phone);
+        
+        if (user.Address && user.Address.length > 0) {
+          const primaryAddr = user.Address.find((a: any) => a.isDefault) || user.Address[0];
+          localStorage.setItem("userAddress", primaryAddr.addressLine);
+          localStorage.setItem("userCity", primaryAddr.city);
+          localStorage.setItem("userState", primaryAddr.state);
+          localStorage.setItem("userPincode", primaryAddr.pincode);
+        }
+        
+        window.dispatchEvent(new Event("login-status-change"));
+        router.push("/account");
+      }
+    } catch (err) {
+      setError("An error occurred. Please try again.");
     }
   };
 
-  const handleRegister = (e: React.FormEvent) => {
+  const handleRegister = async (e: React.FormEvent) => {
     e.preventDefault();
-    localStorage.setItem("isLoggedIn", "true");
-    localStorage.setItem("userName", fullName || "User");
-    localStorage.setItem("userPhone", phone);
-    localStorage.setItem("userAddress", address);
-    localStorage.setItem("userCity", city);
-    localStorage.setItem("userState", stateName);
-    localStorage.setItem("userPincode", pincode);
-    window.dispatchEvent(new Event("login-status-change"));
-
-    fetch("/api/admin/users", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        name: fullName || "User",
-        phone,
-        address,
-        city,
-        state: stateName,
-        pincode,
-      }),
-    }).catch(() => {});
-
-    setSuccessMessage(`Login Successful! Welcome ${fullName || "User"}`);
     
-    // Delay redirect so user can read the message
-    setTimeout(() => {
-      router.push("/");
-    }, 1500);
+    try {
+      const res = await fetch("/api/auth/register", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          phone,
+          name: fullName || "User",
+          address,
+          city,
+          state: stateName,
+          pincode,
+        }),
+      });
+      
+      const data = await res.json();
+      
+      if (!res.ok) {
+        setError(data.error || "Registration failed");
+        return;
+      }
+      
+      const user = data.user;
+      
+      localStorage.setItem("isLoggedIn", "true");
+      localStorage.setItem("userId", user.id);
+      localStorage.setItem("userName", user.name || "User");
+      localStorage.setItem("userPhone", user.phone);
+      localStorage.setItem("userAddress", address);
+      localStorage.setItem("userCity", city);
+      localStorage.setItem("userState", stateName);
+      localStorage.setItem("userPincode", pincode);
+      
+      window.dispatchEvent(new Event("login-status-change"));
+
+      setSuccessMessage(`Login Successful! Welcome ${user.name || "User"}`);
+      
+      // Delay redirect so user can read the message
+      setTimeout(() => {
+        router.push("/");
+      }, 1500);
+      
+    } catch (err) {
+      setError("Registration failed. Please try again.");
+    }
   };
 
   return (

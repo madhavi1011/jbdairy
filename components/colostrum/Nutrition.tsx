@@ -79,7 +79,7 @@ function NutritionRing({ label, value, delay }: { label: string; value: number; 
 
 export function Nutrition() {
   return (
-    <section id="nutrition" className="relative bg-[var(--cp-bg)] px-6 py-28 sm:px-10 lg:px-20">
+    <section id="nutrition" className="relative bg-[var(--cp-bg)] px-6 py-16 sm:px-10 sm:py-20 lg:px-20 lg:py-28">
       <div className="mx-auto max-w-5xl">
         <motion.div
           initial={{ opacity: 0, y: 32 }}

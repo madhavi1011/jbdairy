@@ -58,35 +58,32 @@ export default function CheckoutPage() {
   const [promoApplied, setPromoApplied] = useState(false);
   const [appliedPromo, setAppliedPromo] = useState<PromoCode | null>(null);
   const [promoError, setPromoError] = useState("");
-  const [addresses, setAddresses] = useState<Address[]>([]);
-  const [selectedAddressId, setSelectedAddressId] = useState<string | null>(null);
   const [showAddressForm, setShowAddressForm] = useState(false);
   const [addressForm, setAddressForm] = useState<Address>(EMPTY_ADDRESS);
+  const [selectedAddress, setSelectedAddress] = useState<Address | null>(null);
 
   useEffect(() => {
-    const saved = localStorage.getItem("checkoutAddresses");
-    const savedAddresses: Address[] = saved ? JSON.parse(saved) : [];
-
+    const userName = localStorage.getItem("userName") || "";
+    const userPhone = localStorage.getItem("userPhone") || "";
     const regAddress = localStorage.getItem("userAddress");
-    let combined = savedAddresses;
-    if (regAddress && !savedAddresses.some((a) => a.id === "default")) {
-      const defaultAddress: Address = {
+
+    if (regAddress) {
+      const defaultAddr: Address = {
         id: "default",
-        name: localStorage.getItem("userName") || "",
-        phone: localStorage.getItem("userPhone") || "",
+        name: userName,
+        phone: userPhone,
         address: regAddress,
         city: localStorage.getItem("userCity") || "",
         state: localStorage.getItem("userState") || "",
         pincode: localStorage.getItem("userPincode") || "",
       };
-      combined = [defaultAddress, ...savedAddresses];
+      setSelectedAddress(defaultAddr);
+      setAddressForm(defaultAddr);
+    } else {
+      setAddressForm(prev => ({ ...prev, name: userName, phone: userPhone }));
+      setShowAddressForm(true);
     }
-
-    setAddresses(combined);
-    if (combined.length > 0) setSelectedAddressId(combined[0].id);
   }, []);
-
-  const selectedAddress = addresses.find((a) => a.id === selectedAddressId) || null;
   const stepIndex = STEPS.findIndex((s) => s.id === step);
   const subtotal = cart.reduce((total, item) => total + item.price * item.quantity, 0);
   const discount =
@@ -145,15 +142,16 @@ export default function CheckoutPage() {
 
   const handleSaveAddress = (e: React.FormEvent) => {
     e.preventDefault();
-    const newAddress: Address = { ...addressForm, id: Date.now().toString() };
-    setAddresses((prev) => {
-      const updated = [...prev, newAddress];
-      localStorage.setItem("checkoutAddresses", JSON.stringify(updated));
-      return updated;
-    });
-    setSelectedAddressId(newAddress.id);
+    const updatedAddr = { ...addressForm, id: "default" };
+    setSelectedAddress(updatedAddr);
     setShowAddressForm(false);
-    setAddressForm(EMPTY_ADDRESS);
+    
+    localStorage.setItem("userName", addressForm.name);
+    localStorage.setItem("userPhone", addressForm.phone);
+    localStorage.setItem("userAddress", addressForm.address);
+    localStorage.setItem("userCity", addressForm.city);
+    localStorage.setItem("userState", addressForm.state);
+    localStorage.setItem("userPincode", addressForm.pincode);
   };
 
   const handlePlaceOrder = (e: React.FormEvent) => {
@@ -360,57 +358,43 @@ export default function CheckoutPage() {
                   <h2 className="font-heading text-xl font-medium text-text-primary">Delivery Address</h2>
                 </div>
 
-                {addresses.length > 0 && (
+                {!showAddressForm && selectedAddress ? (
                   <div className="flex flex-col gap-4">
-                    {addresses.map((addr) => {
-                      const isSelected = addr.id === selectedAddressId;
-                      return (
-                        <button
-                          type="button"
-                          key={addr.id}
-                          onClick={() => setSelectedAddressId(addr.id)}
-                          className={`flex flex-col items-start gap-2 rounded-2xl border px-6 py-5 text-left transition-colors ${
-                            isSelected ? "border-text-primary bg-bg-primary" : "border-border-theme"
-                          }`}
-                        >
-                          <div className="flex items-center gap-3">
-                            <span
-                              className={`flex h-4 w-4 shrink-0 items-center justify-center rounded-full border-2 ${
-                                isSelected ? "border-text-primary" : "border-border-theme"
-                              }`}
-                            >
-                              {isSelected && <span className="h-2 w-2 rounded-full bg-text-primary" />}
-                            </span>
-                            <span className="text-sm font-bold text-text-primary">
-                              {addr.name} · {addr.phone}
-                            </span>
-                          </div>
-                          <div className="pl-7 text-sm text-text-secondary">
-                            <p>{addr.city}</p>
-                            <p>
-                              {addr.address}, {addr.city}, {addr.state} — {addr.pincode}
-                            </p>
-                          </div>
-                          {addr.id === "default" && (
-                            <span className="ml-7 mt-1 rounded-full bg-bg-hover px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-text-secondary">
-                              Default
-                            </span>
-                          )}
-                        </button>
-                      );
-                    })}
-                  </div>
-                )}
+                    <div className="relative flex flex-col items-start gap-2 rounded-2xl border border-text-primary bg-bg-primary px-6 py-5 text-left">
+                      <button 
+                        onClick={() => { setAddressForm(selectedAddress); setShowAddressForm(true); }}
+                        className="absolute top-5 right-6 text-xs font-bold text-accent-secondary hover:text-text-primary transition-colors uppercase tracking-wider"
+                      >
+                        Edit
+                      </button>
+                      <div className="flex items-center gap-3">
+                        <span className="flex h-4 w-4 shrink-0 items-center justify-center rounded-full border-2 border-text-primary">
+                           <span className="h-2 w-2 rounded-full bg-text-primary" />
+                        </span>
+                        <span className="text-sm font-bold text-text-primary">
+                          {selectedAddress.name} · {selectedAddress.phone}
+                        </span>
+                      </div>
+                      <div className="pl-7 text-sm text-text-secondary pr-12">
+                        <p>{selectedAddress.city}</p>
+                        <p>
+                          {selectedAddress.address}, {selectedAddress.city}, {selectedAddress.state} — {selectedAddress.pincode}
+                        </p>
+                      </div>
+                      <span className="ml-7 mt-1 rounded-full bg-bg-hover px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-text-secondary">
+                        Default
+                      </span>
+                    </div>
 
-                {!showAddressForm ? (
-                  <button
-                    type="button"
-                    onClick={() => setShowAddressForm(true)}
-                    className="mt-4 flex w-full items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-border-theme py-4 text-sm font-semibold text-text-secondary transition-colors hover:border-accent-secondary hover:text-text-primary"
-                  >
-                    <Plus className="h-4 w-4" />
-                    Add New Address
-                  </button>
+                    <button
+                      type="button"
+                      onClick={() => { setAddressForm(EMPTY_ADDRESS); setShowAddressForm(true); }}
+                      className="mt-2 flex w-full items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-border-theme py-4 text-sm font-semibold text-text-secondary transition-colors hover:border-accent-secondary hover:text-text-primary"
+                    >
+                      <Plus className="h-4 w-4" />
+                      Add New Address
+                    </button>
+                  </div>
                 ) : (
                   <form onSubmit={handleSaveAddress} className="mt-4 rounded-2xl border border-border-theme p-6">
                     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -464,16 +448,18 @@ export default function CheckoutPage() {
                       />
                     </div>
                     <div className="mt-4 flex flex-col-reverse gap-3 sm:flex-row sm:items-center">
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setShowAddressForm(false);
-                          setAddressForm(EMPTY_ADDRESS);
-                        }}
-                        className="w-full rounded-full border border-text-primary px-6 py-3 text-xs font-bold tracking-widest text-text-primary transition-all hover:-translate-y-0.5 sm:w-auto"
-                      >
-                        CANCEL
-                      </button>
+                      {selectedAddress && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setShowAddressForm(false);
+                            setAddressForm(selectedAddress);
+                          }}
+                          className="w-full rounded-full border border-text-primary px-6 py-3 text-xs font-bold tracking-widest text-text-primary transition-all hover:-translate-y-0.5 sm:w-auto"
+                        >
+                          CANCEL
+                        </button>
+                      )}
                       <button
                         type="submit"
                         className="flex-1 rounded-full bg-accent-secondary px-6 py-3 text-xs font-bold tracking-widest text-text-on-accent transition-all hover:-translate-y-0.5 hover:bg-button-hover"
@@ -663,12 +649,12 @@ export default function CheckoutPage() {
                   <button
                     type="button"
                     onClick={() => setGiftWrap((v) => !v)}
-                    className={`relative h-6 w-11 rounded-full transition-colors ${giftWrap ? "bg-accent-secondary" : "bg-border-theme"}`}
+                    className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out ${giftWrap ? "bg-accent-secondary" : "bg-border-theme"}`}
                     aria-label="Toggle gift packing"
                   >
                     <span
-                      className={`absolute top-0.5 h-5 w-5 rounded-full bg-bg-card shadow-sm transition-transform ${
-                        giftWrap ? "translate-x-5" : "translate-x-0.5"
+                      className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-bg-card shadow-sm ring-0 transition duration-200 ease-in-out ${
+                        giftWrap ? "translate-x-5" : "translate-x-0"
                       }`}
                     />
                   </button>

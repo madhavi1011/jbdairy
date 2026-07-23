@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useCallback, useContext, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, type ReactNode } from "react";
 import { useLenisScroll } from "./hooks/useLenisScroll";
 
 interface LenisContextValue {
@@ -38,6 +38,16 @@ export function LenisProvider({ children }: { children: ReactNode }) {
     },
     [lenis]
   );
+
+  useEffect(() => {
+    if (typeof window !== "undefined" && window.location.hash) {
+      const hash = window.location.hash;
+      const timeoutId = setTimeout(() => {
+        scrollTo(hash);
+      }, 300);
+      return () => clearTimeout(timeoutId);
+    }
+  }, [scrollTo]);
 
   return <LenisContext.Provider value={{ scrollTo }}>{children}</LenisContext.Provider>;
 }

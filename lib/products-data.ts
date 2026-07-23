@@ -19,9 +19,8 @@ export interface Product {
 }
 
 export const CATEGORIES = [
+  "Powder",
   "Milk",
-  "Ghee & Butter",
-  "Curd & Paneer",
-  "Health Supplements",
+  "Sweet",
 ];
 

@@ -1,7 +1,8 @@
 "use client";
 
 import { useState, useEffect, useRef } from "react";
-import { X, ImagePlus } from "lucide-react";
+import { X, ImagePlus, ChevronDown } from "lucide-react";
+import { motion, AnimatePresence } from "framer-motion";
 import type { Product } from "@/lib/products-data";
 import { CATEGORIES } from "@/lib/products-data";
 
@@ -38,6 +39,7 @@ export function ProductFormModal({
   onSave: (product: Product) => void;
 }) {
   const [form, setForm] = useState(EMPTY_FORM);
+  const [categoryOpen, setCategoryOpen] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -212,19 +214,45 @@ export function ProductFormModal({
             />
           </div>
 
-          <div>
+          <div className="relative z-20">
             <label className={labelClass}>Category</label>
-            <select
-              value={form.category}
-              onChange={(e) => setForm({ ...form, category: e.target.value })}
-              className={inputClass}
+            <div
+              onClick={() => setCategoryOpen(!categoryOpen)}
+              className={`${inputClass} flex cursor-pointer items-center justify-between bg-transparent`}
             >
-              {CATEGORIES.map((c) => (
-                <option key={c} value={c}>
-                  {c}
-                </option>
-              ))}
-            </select>
+              <span className="text-text-primary">{form.category || "Select category"}</span>
+              <ChevronDown className="h-4 w-4 text-text-secondary" />
+            </div>
+            
+            <AnimatePresence>
+              {categoryOpen && (
+                <>
+                  <div className="fixed inset-0 z-10" onClick={() => setCategoryOpen(false)} />
+                  <motion.div
+                    initial={{ opacity: 0, y: -5 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -5 }}
+                    transition={{ duration: 0.15 }}
+                    className="absolute z-20 mt-2 w-full overflow-hidden rounded-2xl border border-border-theme bg-bg-card shadow-[0_10px_40px_-10px_rgba(134,92,0,0.15)]"
+                  >
+                    {CATEGORIES.map((c) => (
+                      <div
+                        key={c}
+                        onClick={() => {
+                          setForm({ ...form, category: c });
+                          setCategoryOpen(false);
+                        }}
+                        className={`cursor-pointer px-4 py-3 text-sm transition-colors hover:bg-accent-secondary/10 hover:text-accent-secondary ${
+                          form.category === c ? "bg-accent-secondary/5 font-semibold text-accent-secondary" : "text-text-primary"
+                        }`}
+                      >
+                        {c}
+                      </div>
+                    ))}
+                  </motion.div>
+                </>
+              )}
+            </AnimatePresence>
           </div>
 
           <div>

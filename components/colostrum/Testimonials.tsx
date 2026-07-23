@@ -14,8 +14,9 @@ export function Testimonials() {
 
   useEffect(() => {
     fetch("/api/admin/reviews")
-      .then((res) => res.json())
-      .then((rows: Review[]) => setTestimonials(rows.filter((r) => r.showOn === "Homepage")));
+      .then((res) => (res.ok ? res.json() : []))
+      .then((rows: Review[]) => setTestimonials(rows.filter((r) => r.showOn === "Homepage")))
+      .catch(() => setTestimonials([]));
   }, []);
 
   useEffect(() => {
@@ -31,7 +32,7 @@ export function Testimonials() {
   const testimonial = testimonials[index];
 
   return (
-    <section id="testimonials" className="relative bg-[var(--cp-bg)] px-6 py-28 sm:px-10 lg:px-20">
+    <section id="testimonials" className="relative bg-[var(--cp-bg)] px-6 py-16 sm:px-10 sm:py-20 lg:px-20 lg:py-28">
       <div className="mx-auto max-w-3xl">
         <motion.div
           initial={{ opacity: 0, y: 32 }}

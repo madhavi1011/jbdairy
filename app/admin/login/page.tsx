@@ -2,13 +2,12 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { User, Mail, Lock, ShieldCheck } from "lucide-react";
-import { ADMIN_USERNAME, ADMIN_EMAIL, ADMIN_PASSWORD, setAdminAuthed } from "@/lib/admin-auth";
+import { User, Lock, ShieldCheck } from "lucide-react";
+import { ADMIN_USERNAME, ADMIN_PASSWORD, setAdminAuthed } from "@/lib/admin-auth";
 
 export default function AdminLoginPage() {
   const router = useRouter();
   const [username, setUsername] = useState("");
-  const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
 
@@ -16,7 +15,6 @@ export default function AdminLoginPage() {
     e.preventDefault();
     if (
       username.trim().toLowerCase() === ADMIN_USERNAME &&
-      email.trim().toLowerCase() === ADMIN_EMAIL &&
       password === ADMIN_PASSWORD
     ) {
       setAdminAuthed(true);
@@ -51,20 +49,6 @@ export default function AdminLoginPage() {
               autoFocus
               value={username}
               onChange={(e) => setUsername(e.target.value)}
-              className="h-12 w-full px-2 text-sm text-text-primary outline-none"
-            />
-          </div>
-
-          <div className="relative flex items-center overflow-hidden rounded-2xl border border-border-theme focus-within:border-accent-secondary focus-within:ring-1 focus-within:ring-accent-secondary transition-all">
-            <div className="flex pl-4 pr-3 text-text-secondary">
-              <Mail className="h-4 w-4" />
-            </div>
-            <input
-              type="email"
-              placeholder="Email"
-              required
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
               className="h-12 w-full px-2 text-sm text-text-primary outline-none"
             />
           </div>
