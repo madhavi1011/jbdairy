@@ -37,11 +37,7 @@ export function Hero() {
           onError={() => setIntroFinished(true)}
           className="h-full w-full object-cover"
         />
-        {/* Fallback backgrounds just in case video doesn't load */}
-        <div 
-          className="absolute inset-0 -z-10 bg-cover bg-center"
-          style={{ backgroundImage: "url('/bgimage2.png')" }}
-        />
+        {/* Background video is the only background now */}
       </div>
 
       {/* Overlay to ensure text remains readable */}
