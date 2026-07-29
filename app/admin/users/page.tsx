@@ -1,13 +1,21 @@
 "use client";
 
 import { useAdmin } from "@/contexts/AdminContext";
+import { Users } from "lucide-react";
 
 export default function AdminUsersPage() {
   const { users, toggleUserStatus } = useAdmin();
 
   return (
-    <div className="flex flex-col gap-4">
-      <p className="text-sm text-text-secondary">{users.length} registered customers.</p>
+    <div className="flex flex-col gap-6">
+      <div>
+        <h1 className="font-heading text-xl sm:text-2xl font-bold text-text-primary flex items-center gap-2">
+          <Users className="h-5 w-5 sm:h-6 sm:w-6 text-accent-primary" /> Customers Directory
+        </h1>
+        <p className="text-xs text-text-secondary mt-0.5">
+          View registered customers, locations, and user activity status ({users.length} total customers)
+        </p>
+      </div>
 
       <div className="overflow-x-auto rounded-2xl bg-bg-card shadow-[0_10px_30px_-15px_rgba(134,92,0,0.25)]">
         <table className="w-full min-w-[750px] text-left text-sm">

@@ -36,7 +36,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
         <AdminSidebar />
         <div className="flex min-w-0 flex-1 flex-col">
           <AdminTopbar />
-          <main className="min-w-0 flex-1 p-4 pb-20 md:p-8">{children}</main>
+          <main className="min-w-0 flex-1 p-3 pb-12 sm:p-6 md:p-8">{children}</main>
         </div>
       </div>
     </AdminProvider>

@@ -1,38 +1,35 @@
-﻿import type { Metadata } from "next";
+import type { Metadata } from "next";
 import { LenisProvider } from "@/components/colostrum/LenisProvider";
 import { Navbar } from "@/components/colostrum/Navbar";
 import { Hero } from "@/components/colostrum/Hero";
 import { BenefitsSection } from "@/components/colostrum/BenefitsSection";
-import { AboutUs } from "@/components/colostrum/AboutUs";
 import { WhyChoose } from "@/components/colostrum/WhyChoose";
-import { Products } from "@/components/colostrum/Products";
-import { Nutrition } from "@/components/colostrum/Nutrition";
-import { Testimonials } from "@/components/colostrum/Testimonials";
-import { FAQ } from "@/components/colostrum/FAQ";
-import { Contact } from "@/components/colostrum/Contact";
+import { FaqSection } from "@/components/colostrum/FaqSection";
 import { Footer } from "@/components/colostrum/Footer";
 
 export const metadata: Metadata = {
-  title: "Pure Cow Colostrum Milk Powder | Colostrum",
+  title: "Pure Cow Colostrum Milk Powder | Jay Bhavani Dairy",
   description:
-    "Premium, natural Cow Colostrum Milk Powder - an immersive look at nutrition, sourcing and quality.",
+    "Premium, natural Cow Colostrum Milk Powder & Dairy Products - immune support, fresh quality, and transparent sourcing.",
 };
 
-export default function Home() {
+export default async function Home() {
   return (
     <LenisProvider>
       <div className="colostrum-premium relative bg-[var(--cp-bg)] pb-32 lg:pb-0">
         <Navbar />
         <main>
+          {/* 1. Hero Section */}
           <Hero />
+
+          {/* 2. Why It Matters */}
           <BenefitsSection />
-          <AboutUs />
+
+          {/* 3. Why Choose Us (Includes 4 Trust Badges, Featured Product, Categories, Offers, & Instagram Feed) */}
           <WhyChoose />
-          <Products />
-          <Nutrition />
-          <Testimonials />
-          <FAQ />
-          <Contact />
+
+          {/* 4. Frequently Asked Questions (FAQ) */}
+          <FaqSection />
         </main>
         <Footer />
       </div>

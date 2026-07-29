@@ -30,7 +30,7 @@ export interface Order {
   items: OrderItem[];
   total: number;
   address: OrderAddress;
-  payment: "cod" | "upi" | "card";
+  payment: "cod" | "upi" | "card" | "netbanking";
   placedAt: string;
 }
 

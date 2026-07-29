@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { ShoppingBag, IndianRupee, Users, Clock } from "lucide-react";
+import { ShoppingBag, IndianRupee, Users, Clock, LayoutDashboard } from "lucide-react";
 import { useAdmin } from "@/contexts/AdminContext";
 import { StatCard } from "@/components/admin/StatCard";
 
@@ -21,7 +21,13 @@ export default function AdminDashboardPage() {
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div>
+        <h1 className="font-heading text-xl sm:text-2xl font-bold text-text-primary flex items-center gap-2">
+          <LayoutDashboard className="h-5 w-5 sm:h-6 sm:w-6 text-accent-primary" /> Admin Dashboard
+        </h1>
+        <p className="text-xs text-text-secondary mt-0.5">Overview of store sales, orders, and customer activity</p>
+      </div>
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <StatCard label="Total Orders" value={orders.length} icon={ShoppingBag} />
         <StatCard label="Revenue" value={`₹${revenue.toLocaleString("en-IN")}`} icon={IndianRupee} />
         <StatCard label="Customers" value={users.length} icon={Users} />

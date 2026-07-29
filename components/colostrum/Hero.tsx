@@ -24,7 +24,7 @@ export function Hero() {
   return (
     <section
       id="home"
-      className="relative flex min-h-[90svh] sm:min-h-0 sm:h-svh py-24 sm:py-0 w-full items-center overflow-hidden px-6 sm:px-10 lg:px-20"
+      className="relative flex min-h-[85svh] sm:min-h-0 sm:h-svh pt-20 pb-8 sm:py-0 w-full items-center overflow-hidden px-4 sm:px-10 lg:px-20"
     >
       {/* Background Video */}
       <div className="absolute inset-0 z-0">
@@ -52,12 +52,12 @@ export function Hero() {
         >
           <motion.span
             variants={itemVariants}
-            className="mb-6 inline-flex w-fit items-center rounded-full border border-white/50 bg-black/20 px-4 py-1.5 text-[11px] font-bold uppercase tracking-[0.25em] text-white backdrop-blur-md"
+            className="mb-3 sm:mb-6 inline-flex w-fit items-center rounded-full border border-white/50 bg-black/20 px-3.5 py-1 text-[10px] sm:text-[11px] font-bold uppercase tracking-[0.2em] sm:tracking-[0.25em] text-white backdrop-blur-md"
           >
             100% Natural
           </motion.span>
 
-          <h1 className="font-heading text-4xl font-semibold leading-[1.04] text-white drop-shadow-[0_4px_16px_rgba(92,58,33,0.95)] sm:text-5xl md:text-6xl lg:text-7xl">
+          <h1 className="font-heading text-3xl font-semibold leading-[1.04] text-white drop-shadow-[0_4px_16px_rgba(92,58,33,0.95)] sm:text-5xl md:text-6xl lg:text-7xl">
             {HEADLINE_LINES.map((line) => (
               <span key={line} className="block overflow-hidden">
                 <motion.span variants={itemVariants} className="block">
@@ -69,12 +69,12 @@ export function Hero() {
 
           <motion.p
             variants={itemVariants}
-            className="mt-6 max-w-md text-base text-white/95 drop-shadow-[0_2px_8px_rgba(92,58,33,0.95)] sm:text-lg font-medium"
+            className="mt-3 sm:mt-6 max-w-md text-sm text-white/95 drop-shadow-[0_2px_8px_rgba(92,58,33,0.95)] sm:text-lg font-medium"
           >
             Natural immunity support with premium quality Cow Colostrum Milk Powder.
           </motion.p>
 
-          <motion.div variants={itemVariants} className="mt-10 flex flex-col gap-4 sm:flex-row">
+          <motion.div variants={itemVariants} className="mt-6 sm:mt-10 flex flex-row gap-3 sm:gap-4">
             <motion.a
               href="#products"
               onClick={(e) => {
@@ -83,7 +83,7 @@ export function Hero() {
               }}
               whileHover={{ y: -3 }}
               whileTap={{ y: 0 }}
-              className="flex items-center justify-center rounded-full bg-[var(--cp-primary)] px-9 py-4 text-xs font-bold uppercase tracking-widest text-[var(--cp-bg)] shadow-[0_10px_28px_-8px_rgba(204,119,34,0.6)] transition-shadow duration-300 hover:shadow-[0_16px_38px_-6px_rgba(204,119,34,0.8)]"
+              className="flex flex-1 sm:flex-none items-center justify-center rounded-full bg-[var(--cp-primary)] px-6 py-3.5 sm:px-9 sm:py-4 text-[11px] sm:text-xs font-bold uppercase tracking-wider sm:tracking-widest text-[var(--cp-bg)] shadow-[0_10px_28px_-8px_rgba(204,119,34,0.6)] transition-shadow duration-300 hover:shadow-[0_16px_38px_-6px_rgba(204,119,34,0.8)]"
             >
               Shop Now
             </motion.a>
@@ -95,7 +95,7 @@ export function Hero() {
               }}
               whileHover={{ y: -3 }}
               whileTap={{ y: 0 }}
-              className="flex items-center justify-center rounded-full border border-white/70 bg-black/10 px-9 py-4 text-xs font-bold uppercase tracking-widest text-white transition-colors duration-300 hover:bg-white/20"
+              className="flex flex-1 sm:flex-none items-center justify-center rounded-full border border-white/70 bg-black/10 px-6 py-3.5 sm:px-9 sm:py-4 text-[11px] sm:text-xs font-bold uppercase tracking-wider sm:tracking-widest text-white transition-colors duration-300 hover:bg-white/20"
             >
               Learn More
             </motion.a>

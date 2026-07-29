@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { ChevronDown, ChevronUp, Phone, MapPin, Package } from "lucide-react";
+import { ChevronDown, ChevronUp, Phone, MapPin, Package, ShoppingBag } from "lucide-react";
 import { useAdmin } from "@/contexts/AdminContext";
 import { useStore } from "@/contexts/StoreContext";
 import { ORDER_STATUSES, type OrderStatus } from "@/lib/admin-data";
@@ -25,8 +25,13 @@ export default function AdminOrdersPage() {
   const expandedOrder = orders.find((o) => o.id === expandedId) ?? null;
 
   return (
-    <div className="flex flex-col gap-4">
-      <p className="text-sm text-text-secondary">{orders.length} orders.</p>
+    <div className="flex flex-col gap-6">
+      <div>
+        <h1 className="font-heading text-xl sm:text-2xl font-bold text-text-primary flex items-center gap-2">
+          <ShoppingBag className="h-5 w-5 sm:h-6 sm:w-6 text-accent-primary" /> Orders Management
+        </h1>
+        <p className="text-xs text-text-secondary mt-0.5">Manage customer orders, track fulfillment, and update statuses ({orders.length} total orders)</p>
+      </div>
 
       <div className="overflow-x-auto rounded-2xl bg-bg-card shadow-[0_10px_30px_-15px_rgba(134,92,0,0.25)]">
         <table className="w-full min-w-[750px] text-left text-sm">

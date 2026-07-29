@@ -24,7 +24,7 @@ export function BenefitsSection() {
             The Power of Colostrum
           </h2>
         </div>
-        
+
         <div className="grid grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-8 lg:gap-12">
           {BENEFITS.map((benefit, i) => {
             const Icon = ICONS[benefit.icon];

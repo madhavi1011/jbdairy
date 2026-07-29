@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Plus, Pencil, Trash2 } from "lucide-react";
+import { Plus, Pencil, Trash2, Package } from "lucide-react";
 import { useStore } from "@/contexts/StoreContext";
 import { ProductFormModal } from "@/components/admin/ProductFormModal";
 import type { Product } from "@/lib/products-data";
@@ -36,10 +36,15 @@ export default function AdminProductsPage() {
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex items-center justify-between gap-4">
-        <p className="text-sm text-text-secondary">
-          {products.length} products · add, edit or remove.
-        </p>
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <h1 className="font-heading text-xl sm:text-2xl font-bold text-text-primary flex items-center gap-2">
+            <Package className="h-5 w-5 sm:h-6 sm:w-6 text-accent-primary" /> Products Catalog
+          </h1>
+          <p className="text-xs text-text-secondary mt-0.5">
+            Add, edit, or remove dairy products and colostrum inventory ({products.length} total products)
+          </p>
+        </div>
         <button
           onClick={openAdd}
           className="flex shrink-0 items-center gap-2 rounded-full bg-accent-primary px-5 py-2.5 text-sm font-bold tracking-wide text-text-on-accent transition-all hover:bg-button-hover hover:shadow-lg hover:-translate-y-0.5"

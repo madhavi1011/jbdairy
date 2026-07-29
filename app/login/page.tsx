@@ -17,36 +17,73 @@ export default function LoginPage() {
   const [pincode, setPincode] = useState("");
   const [city, setCity] = useState("");
   const [stateName, setStateName] = useState("");
+  const [country, setCountry] = useState("India");
+  const [email, setEmail] = useState("");
   const [fullName, setFullName] = useState("");
   const [address, setAddress] = useState("");
   const [isLoadingPincode, setIsLoadingPincode] = useState(false);
+  const [pincodeMsg, setPincodeMsg] = useState("");
   const [successMessage, setSuccessMessage] = useState("");
 
   useEffect(() => {
-    if (pincode.length === 6) {
+    const pin = pincode.trim();
+    if (pin.length === 6 && /^\d+$/.test(pin)) {
       setIsLoadingPincode(true);
-      fetch(`https://api.postalpincode.in/pincode/${pincode}`)
+      
+      // Instant local lookup fallback
+      const prefix3 = pin.substring(0, 3);
+      const prefix2 = pin.substring(0, 2);
+      let fastCity = "";
+      let fastState = "";
+
+      if (["395", "394"].includes(prefix3)) { fastCity = "Surat"; fastState = "Gujarat"; }
+      else if (["380", "382"].includes(prefix3)) { fastCity = "Ahmedabad"; fastState = "Gujarat"; }
+      else if (["390", "391"].includes(prefix3)) { fastCity = "Vadodara"; fastState = "Gujarat"; }
+      else if (["360", "361"].includes(prefix3)) { fastCity = "Rajkot"; fastState = "Gujarat"; }
+      else if (["364"].includes(prefix3)) { fastCity = "Bhavnagar"; fastState = "Gujarat"; }
+      else if (["400", "401"].includes(prefix3)) { fastCity = "Mumbai"; fastState = "Maharashtra"; }
+      else if (["411", "412"].includes(prefix3)) { fastCity = "Pune"; fastState = "Maharashtra"; }
+      else if (prefix2 === "11") { fastCity = "Delhi"; fastState = "Delhi"; }
+      else if (prefix2.startsWith("3")) { fastState = "Gujarat"; }
+      else if (prefix2.startsWith("4")) { fastState = "Maharashtra"; }
+
+      if (fastCity) setCity(fastCity);
+      if (fastState) setStateName(fastState);
+      setCountry("India");
+      setPincodeMsg("Fetching exact postal details...");
+
+      // API Call for exact details
+      fetch(`https://api.postalpincode.in/pincode/${pin}`)
         .then(res => res.json())
         .then(data => {
-          if (data && data[0].Status === "Success") {
+          if (data && data[0]?.Status === "Success" && data[0]?.PostOffice?.length > 0) {
             const postOffice = data[0].PostOffice[0];
-            setCity(postOffice.District);
-            setStateName(postOffice.State);
+            const fetchedCity = postOffice.District || postOffice.Block || postOffice.Name;
+            const fetchedState = postOffice.State;
+            const fetchedCountry = postOffice.Country || "India";
+
+            setCity(fetchedCity);
+            setStateName(fetchedState);
+            setCountry(fetchedCountry);
+            setPincodeMsg(`Auto-filled: ${fetchedCity}, ${fetchedState}, ${fetchedCountry} ✓`);
+          } else if (fastState) {
+            setPincodeMsg(`Auto-filled: ${fastCity || fastState}, ${fastState}, India ✓`);
           } else {
-            setCity("");
-            setStateName("");
+            setPincodeMsg("Pincode invalid or not found.");
           }
         })
         .catch(() => {
-           setCity("");
-           setStateName("");
+          if (fastState) {
+            setPincodeMsg(`Auto-filled: ${fastCity || fastState}, ${fastState}, India ✓`);
+          } else {
+            setPincodeMsg("Could not fetch location.");
+          }
         })
         .finally(() => {
-           setIsLoadingPincode(false);
+          setIsLoadingPincode(false);
         });
     } else {
-      setCity("");
-      setStateName("");
+      setPincodeMsg("");
     }
   }, [pincode]);
   
@@ -158,9 +195,11 @@ export default function LoginPage() {
       localStorage.setItem("userId", user.id);
       localStorage.setItem("userName", user.name || "User");
       localStorage.setItem("userPhone", user.phone);
+      localStorage.setItem("userEmail", email);
       localStorage.setItem("userAddress", address);
-      localStorage.setItem("userCity", city);
+      localStorage.setItem("userCountry", country);
       localStorage.setItem("userState", stateName);
+      localStorage.setItem("userCity", city);
       localStorage.setItem("userPincode", pincode);
       
       window.dispatchEvent(new Event("login-status-change"));
@@ -188,9 +227,7 @@ export default function LoginPage() {
           <ArrowLeft className="h-4 w-4" />
           Back to Home
         </Link>
-        <div className="scale-75 origin-right">
-          <Logo scrolled={true} />
-        </div>
+        <Logo scrolled={true} compact={true} />
       </div>
 
       {/* Main Content Area */}
@@ -231,82 +268,131 @@ export default function LoginPage() {
                   </span>
                 </p>
 
-                <div className="space-y-5 mb-8">
-                  {/* FULL NAME */}
+                <div className="space-y-4 mb-8">
+                  {/* FULL NAME (Full Length) */}
                   <div>
-                    <label className="mb-1.5 block text-[10px] font-bold tracking-widest text-text-secondary uppercase">
-                      FULL NAME
+                    <label className="mb-1 block text-[10px] font-bold tracking-widest text-text-secondary uppercase">
+                      FULL NAME *
                     </label>
-                    <div className="relative flex items-center overflow-hidden rounded-2xl border border-border-theme focus-within:border-accent-secondary focus-within:ring-1 focus-within:ring-accent-secondary transition-all">
-                      <div className="flex pl-4 pr-3 text-text-secondary">
-                        <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
-                        </svg>
-                      </div>
-                      <input type="text" placeholder="Your name" required value={fullName} onChange={(e) => setFullName(e.target.value)} className="h-11 w-full px-2 text-sm text-text-primary outline-none" />
-                    </div>
-                  </div>
-
-                  {/* DELIVERY ADDRESS */}
-                  <div>
-                    <label className="mb-1.5 block text-[10px] font-bold tracking-widest text-text-secondary uppercase">
-                      DELIVERY ADDRESS
-                    </label>
-                    <div className="relative flex items-start overflow-hidden rounded-2xl border border-border-theme focus-within:border-accent-secondary focus-within:ring-1 focus-within:ring-accent-secondary transition-all pt-3">
-                      <div className="flex pl-4 pr-3 text-text-secondary">
-                        <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
-                        </svg>
-                      </div>
-                      <textarea placeholder="House no, street, area" required value={address} onChange={(e) => setAddress(e.target.value)} className="h-20 w-full px-2 text-sm text-text-primary outline-none resize-none" />
-                    </div>
-                  </div>
-
-                  {/* PINCODE */}
-                  <div>
-                    <label className="mb-1.5 block text-[10px] font-bold tracking-widest text-text-secondary uppercase">
-                      PINCODE
-                    </label>
-                    <input 
-                      type="text" 
-                      placeholder="6-digit pincode" 
-                      required 
-                      pattern="[0-9]{6}" 
-                      value={pincode}
-                      onChange={(e) => setPincode(e.target.value.replace(/\D/g, '').slice(0, 6))}
-                      className="h-11 w-full rounded-2xl border border-border-theme px-5 text-sm text-text-primary outline-none transition-all focus:border-accent-secondary focus:ring-1 focus:ring-accent-secondary" 
+                    <input
+                      type="text"
+                      placeholder="Enter full name..."
+                      required
+                      value={fullName}
+                      onChange={(e) => setFullName(e.target.value)}
+                      className="h-11 w-full rounded-2xl border border-border-theme px-4 text-sm text-text-primary outline-none focus:border-accent-secondary"
                     />
                   </div>
 
-                  {/* CITY & STATE */}
-                  <div className="flex gap-4">
-                    <div className="flex-1">
-                      <label className="mb-1.5 block text-[10px] font-bold tracking-widest text-text-secondary uppercase">
-                        CITY
+                  {/* EMAIL ADDRESS (Full Length) */}
+                  <div>
+                    <label className="mb-1 block text-[10px] font-bold tracking-widest text-text-secondary uppercase">
+                      EMAIL ADDRESS *
+                    </label>
+                    <input
+                      type="email"
+                      placeholder="your.email@domain.com"
+                      required
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                      className="h-11 w-full rounded-2xl border border-border-theme px-4 text-sm text-text-primary outline-none focus:border-accent-secondary"
+                    />
+                  </div>
+
+                  {/* STREET / FLAT / HOUSE ADDRESS (Full Length) */}
+                  <div>
+                    <label className="mb-1 block text-[10px] font-bold tracking-widest text-text-secondary uppercase">
+                      STREET / FLAT / HOUSE ADDRESS *
+                    </label>
+                    <input
+                      type="text"
+                      placeholder="House / Flat No, Street, Area & Landmark..."
+                      required
+                      value={address}
+                      onChange={(e) => setAddress(e.target.value)}
+                      className="h-11 w-full rounded-2xl border border-border-theme px-4 text-sm text-text-primary outline-none focus:border-accent-secondary"
+                    />
+                  </div>
+
+                  {/* MOBILE NUMBER (50%) & PINCODE (50%) - BELOW ADDRESS FIELD */}
+                  <div className="grid grid-cols-2 gap-4">
+                    <div>
+                      <label className="mb-1 block text-[10px] font-bold tracking-widest text-text-secondary uppercase">
+                        MOBILE NUMBER *
                       </label>
-                      <input 
-                        type="text" 
-                        placeholder={isLoadingPincode ? "Fetching..." : "Auto"}
-                        value={city}
-                        readOnly
-                        disabled 
-                        className="h-11 w-full rounded-2xl bg-bg-hover border border-border-theme px-5 text-sm text-text-secondary cursor-not-allowed" 
+                      <input
+                        type="tel"
+                        placeholder="10-digit mobile..."
+                        required
+                        value={phone}
+                        onChange={(e) => setPhone(e.target.value.replace(/\D/g, "").slice(0, 10))}
+                        className="h-11 w-full rounded-2xl border border-border-theme px-4 text-sm font-semibold text-text-primary outline-none focus:border-accent-secondary"
                       />
                     </div>
-                    <div className="flex-1">
-                      <label className="mb-1.5 block text-[10px] font-bold tracking-widest text-text-secondary uppercase">
-                        STATE
+                    <div>
+                      <label className="mb-1 block text-[10px] font-bold tracking-widest text-text-secondary uppercase">
+                        PINCODE *
                       </label>
-                      <input 
-                        type="text" 
-                        placeholder={isLoadingPincode ? "Fetching..." : "Auto"}
+                      <input
+                        type="text"
+                        placeholder="6-digit PIN code..."
+                        required
+                        maxLength={6}
+                        value={pincode}
+                        onChange={(e) => setPincode(e.target.value.replace(/\D/g, ""))}
+                        className="h-11 w-full rounded-2xl border border-border-theme px-4 text-sm font-semibold text-text-primary outline-none focus:border-accent-secondary"
+                      />
+                      {pincodeMsg && (
+                        <p className={`mt-1 text-[10px] font-medium ${pincodeMsg.includes("Auto-filled") ? "text-emerald-700 font-bold" : "text-accent-secondary"}`}>
+                          {pincodeMsg}
+                        </p>
+                      )}
+                    </div>
+                  </div>
+
+                  {/* COUNTRY & STATE (50% each) */}
+                  <div className="grid grid-cols-2 gap-4">
+                    <div>
+                      <label className="mb-1 block text-[10px] font-bold tracking-widest text-text-secondary uppercase">
+                        COUNTRY *
+                      </label>
+                      <input
+                        type="text"
+                        placeholder="Auto (India)"
+                        required
+                        value={country}
+                        onChange={(e) => setCountry(e.target.value)}
+                        className="h-11 w-full rounded-2xl border border-border-theme px-4 text-sm text-text-primary outline-none focus:border-accent-secondary"
+                      />
+                    </div>
+                    <div>
+                      <label className="mb-1 block text-[10px] font-bold tracking-widest text-text-secondary uppercase">
+                        STATE *
+                      </label>
+                      <input
+                        type="text"
+                        placeholder={isLoadingPincode ? "Fetching State..." : "State name"}
+                        required
                         value={stateName}
-                        readOnly
-                        disabled 
-                        className="h-11 w-full rounded-2xl bg-bg-hover border border-border-theme px-5 text-sm text-text-secondary cursor-not-allowed" 
+                        onChange={(e) => setStateName(e.target.value)}
+                        className="h-11 w-full rounded-2xl border border-border-theme px-4 text-sm text-text-primary outline-none focus:border-accent-secondary"
                       />
                     </div>
+                  </div>
+
+                  {/* CITY / TOWN (Full Length) */}
+                  <div>
+                    <label className="mb-1 block text-[10px] font-bold tracking-widest text-text-secondary uppercase">
+                      CITY / TOWN *
+                    </label>
+                    <input
+                      type="text"
+                      placeholder={isLoadingPincode ? "Fetching City..." : "City name"}
+                      required
+                      value={city}
+                      onChange={(e) => setCity(e.target.value)}
+                      className="h-11 w-full rounded-2xl border border-border-theme px-4 text-sm text-text-primary outline-none focus:border-accent-secondary"
+                    />
                   </div>
                 </div>
 

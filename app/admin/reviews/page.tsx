@@ -76,8 +76,10 @@ export default function AdminReviewsPage() {
   return (
     <div className="flex flex-col gap-6">
       <div>
-        <h2 className="font-heading text-lg font-semibold text-text-primary">Reviews</h2>
-        <p className="text-sm text-text-secondary">Manage homepage and product reviews. Control the star rating per review.</p>
+        <h1 className="font-heading text-xl sm:text-2xl font-bold text-text-primary flex items-center gap-2">
+          <Star className="h-5 w-5 sm:h-6 sm:w-6 text-accent-primary" /> Product Reviews
+        </h1>
+        <p className="text-xs text-text-secondary mt-0.5">Moderate and manage customer product ratings and reviews</p>
       </div>
 
       <form

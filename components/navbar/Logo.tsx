@@ -9,21 +9,21 @@ export function Logo({ scrolled, compact = false }: { scrolled: boolean; compact
       aria-label="Jay Bhavani Dairy — Home"
     >
       <span
-        className={`flex items-center justify-center rounded-full shadow-md shadow-accent-primary/30 transition-transform duration-300 group-hover:scale-105 ${
+        className={`relative flex items-center justify-center overflow-hidden rounded-full shadow-md shadow-accent-primary/30 transition-transform duration-300 group-hover:scale-105 ${
           compact ? "h-8 w-8" : "h-10 w-10"
         }`}
       >
         <Image
-          src="/jaybhavanilogo.jpeg"
+          src="/logo.png"
           alt="Jay Bhavani Dairy Logo"
           width={40}
           height={40}
-          className="rounded-full object-cover"
+          className="h-full w-full rounded-full object-cover"
         />
       </span>
       <span
-        className={`hidden font-heading font-semibold tracking-tight text-text-primary transition-colors duration-300 sm:block ${
-          compact ? "sm:text-lg" : "text-xl sm:text-2xl"
+        className={`font-heading font-semibold tracking-tight text-text-primary transition-colors duration-300 whitespace-nowrap ${
+          compact ? "text-base sm:text-lg" : "text-lg sm:text-2xl"
         }`}
       >
         Jay Bhavani Dairy

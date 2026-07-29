@@ -51,8 +51,10 @@ export default function AdminPromoCodesPage() {
   return (
     <div className="flex flex-col gap-6">
       <div>
-        <h2 className="font-heading text-lg font-semibold text-text-primary">Promo Codes</h2>
-        <p className="text-sm text-text-secondary">Create and manage discount codes for checkout.</p>
+        <h1 className="font-heading text-xl sm:text-2xl font-bold text-text-primary flex items-center gap-2">
+          <Tag className="h-5 w-5 sm:h-6 sm:w-6 text-accent-primary" /> Coupons & Discounts
+        </h1>
+        <p className="text-xs text-text-secondary mt-0.5">Create and manage promo codes and checkout discounts</p>
       </div>
 
       <form

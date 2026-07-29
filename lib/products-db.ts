@@ -1,9 +1,6 @@
 import { prisma } from "@/lib/prisma";
-import type { Product } from "@/lib/products-data";
+import { Product, MOCK_PRODUCTS } from "@/lib/products-data";
 
-// Tailwind class strings must appear literally somewhere in scanned source
-// for the JIT compiler to generate their CSS — this rotation reuses the
-// gradients already defined in products-data.ts.
 const IMAGE_GRADIENTS = [
   "from-[#F2EBDD] to-[#CC7722]/15",
   "from-[#F2EBDD] to-[#865C00]/10",
@@ -19,22 +16,32 @@ export async function getDbProducts(): Promise<Product[]> {
       orderBy: { createdAt: "asc" },
     });
 
-    return rows.map((row, index) => ({
+    if (!rows || rows.length === 0) {
+      return MOCK_PRODUCTS;
+    }
+
+    const dbProducts: Product[] = rows.map((row, index) => ({
       id: row.id,
       name: row.name,
       slug: row.slug,
+      brand: "Jay Bhavani Pure",
       description: row.description ?? "",
       price: (row.discountPrice ?? row.price) / 100,
-      category: row.Category?.name ?? "Uncategorized",
+      originalPrice: row.price > (row.discountPrice ?? row.price) ? row.price / 100 : undefined,
+      category: row.Category?.name ?? "Pure Colostrum",
       imageColor: IMAGE_GRADIENTS[index % IMAGE_GRADIENTS.length],
-      image: row.images[0],
+      image: row.images[0] || "/powder.png",
       soldOut: row.stock <= 0,
-      rating: 0,
-      reviews: 0,
+      rating: 4.8,
+      reviews: 45,
       ingredients: [],
     }));
+
+    // Merge DB products with MOCK_PRODUCTS to give a rich experience
+    const mockToAppend = MOCK_PRODUCTS.filter(m => !dbProducts.some(db => db.name === m.name));
+    return [...dbProducts, ...mockToAppend];
   } catch (error) {
-    console.warn("Failed to load products from database: Authentication failed or DB unreachable.");
-    return [];
+    console.warn("Failed to load products from database, falling back to mock data.");
+    return MOCK_PRODUCTS;
   }
 }
